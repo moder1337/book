@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Менеджер бібліотеки</title>
+</head>
+<body>
+  <h1>📚 Менеджер бібліотеки</h1>
+
+  <h3>Додати книгу</h3>
+  <input id="title" placeholder="Назва">
+  <input id="author" placeholder="Автор">
+  <input id="year" type="number" placeholder="Рік">
+  <input id="genre" placeholder="Жанр">
+  <button onclick="addBookFromInput()">Додати</button>
+
+  <h3>Пошук книг за автором</h3>
+  <input id="searchAuthor" placeholder="Введіть автора">
+  <button onclick="searchAuthor()">Пошук</button>
+
+  <h3>Видалити книгу</h3>
+  <input id="deleteTitle" placeholder="Назва книги">
+  <button onclick="deleteBook()">Видалити</button>
+
+  <h3>Список книг</h3>
+  <ul id="bookList"></ul>
+
+<script>
+let library = [
+  { title: "1984", author: "Джордж Орвелл", year: 1949, genre: "Дистопія", available: true },
+  { title: "Гаррі Поттер і філософський камінь", author: "Дж. К. Ролінґ", year: 1997, genre: "Фентезі", available: false }
+];
+
+function renderLibrary() {
+  const list = document.getElementById("bookList");
+  list.innerHTML = "";
+  library.forEach(book => {
+    const li = document.createElement("li");
+    li.textContent = `${book.title} (${book.author}, ${book.year}) - ${book.available ? "Доступна" : "Видана"}`;
+    li.onclick = () => toggleAvailability(book.title);
+    list.appendChild(li);
+  });
+}
+
+function addBookFromInput() {
+  const t = document.getElementById("title").value;
+  const a = document.getElementById("author").value;
+  const y = Number(document.getElementById("year").value);
+  const g = document.getElementById("genre").value;
+  if (!t || !a || !y || !g) return alert("Заповніть всі поля!");
+  library.push({ title: t, author: a, year: y, genre: g, available: true });
+  renderLibrary();
+}
+
+function deleteBook() {
+  const title = document.getElementById("deleteTitle").value;
+  const idx = library.findIndex(b => b.title === title);
+  if (idx >= 0) {
+    library.splice(idx, 1);
+    renderLibrary();
+  } else alert("Книга не знайдена!");
+}
+
+function searchAuthor() {
+  const a = document.getElementById("searchAuthor").value;
+  const books = library.filter(b => b.author === a);
+  if (books.length === 0) return alert("Нічого не знайдено!");
+  alert("Знайдені книги:\n" + books.map(b => b.title).join("\n"));
+}
+
+function toggleAvailability(title) {
+  const b = library.find(b => b.title === title);
+  if (b) {
+    b.available = !b.available;
+    renderLibrary();
+  }
+}
+
+renderLibrary();
+</script>
+</body>
+</html>
